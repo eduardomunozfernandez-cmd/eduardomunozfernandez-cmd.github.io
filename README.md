@@ -56,10 +56,19 @@ page between English and Spanish. It's driven entirely by `script.js`:
 
 ## Profile photo
 
-The portrait in the About section is `assets/eduardo-munoz.jpg` (900px wide,
-~80 KB). To change it, replace that file keeping the same name — the layout
-crops it to 4:5 on desktop and a square on mobile (`object-position` in
-`.about-photo img` controls what stays in frame).
+Two crops of the same portrait, both on a pure white (`#fff`) background so
+they blend into the page:
+
+- `assets/eduardo-munoz-hero.jpg` (720×720) — circular portrait in the hero,
+  with a thin red ring (`.hero-photo`). Sits right of the name on desktop, above
+  the text on mobile.
+- `assets/eduardo-munoz.jpg` (540×675, 4:5) — small framed portrait in About
+  (`.about-photo`), sticky beside the bio on desktop.
+
+To change them, replace the files keeping the same names. If the new photo has
+a coloured backdrop, it needs to be cut out / whitened first or the white page
+will show a visible box (the circle in the hero hides the corners, the About
+frame does not).
 
 ## CV files
 

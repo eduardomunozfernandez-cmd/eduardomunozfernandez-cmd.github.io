@@ -214,6 +214,36 @@ main [id] { scroll-margin-top: 90px; }
   border-bottom: 1px solid var(--line);
 }
 
+/* text left, circular portrait right (stacks above the text on mobile) */
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.hero-photo {
+  position: relative;
+  margin: 12px 12px 0 0;               /* room for the offset ring */
+  width: clamp(190px, 25vw, 340px);
+}
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+/* thin red ring around the circle: defines the shape on the white page */
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
 .hero-kicker {
   font-weight: 700;
   text-transform: uppercase;
@@ -526,7 +556,7 @@ main [id] { scroll-margin-top: 90px; }
 /* bio on the left, portrait on the right; portrait moves above the text on mobile */
 .about-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 360px);
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 17vw, 230px);
   gap: clamp(32px, 6vw, 88px);
   align-items: start;
 }
@@ -536,13 +566,14 @@ main [id] { scroll-margin-top: 90px; }
   top: 100px; /* clears the fixed header; photo stays beside the bio as you read */
 }
 .about-photo img {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 50% 16%;
   border-radius: 14px;
-  background: #ececec;
+  background: var(--bg);
+  border: 1px solid var(--line);   /* white photo on white page needs a frame */
 }
 
 .about-body {
@@ -701,11 +732,12 @@ main [id] { scroll-margin-top: 90px; }
 
 @media (max-width: 760px) {
   .about-intro { grid-template-columns: 1fr; gap: 28px; }
-  .about-photo { order: -1; position: static; }
-  .about-photo img { aspect-ratio: 1 / 1; }
+  .about-photo { order: -1; position: static; width: 170px; }
 }
 
 @media (max-width: 640px) {
+  .hero-inner { grid-template-columns: 1fr; row-gap: 36px; }
+  .hero-photo { order: -1; width: 150px; margin-left: 12px; }  /* ring lines up with the text edge */
   .case-secondary-group { grid-template-columns: 1fr; gap: clamp(32px, 8vw, 48px); }
   .case-secondary-group .case--secondary + .case--secondary {
     padding-top: clamp(32px, 8vw, 48px);
