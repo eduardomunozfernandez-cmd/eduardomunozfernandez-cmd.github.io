@@ -523,6 +523,28 @@ main [id] { scroll-margin-top: 90px; }
 }
 .about-location svg { color: var(--red); flex-shrink: 0; }
 
+/* bio on the left, portrait on the right; portrait moves above the text on mobile */
+.about-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 360px);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.about-photo {
+  margin: 0;
+  position: sticky;
+  top: 100px; /* clears the fixed header; photo stays beside the bio as you read */
+}
+.about-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 16%;
+  border-radius: 14px;
+  background: #ececec;
+}
+
 .about-body {
   display: flex;
   flex-direction: column;
@@ -675,6 +697,12 @@ main [id] { scroll-margin-top: 90px; }
   .nav { display: none; }
   .nav-toggle { display: flex; }
   .skills { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .about-intro { grid-template-columns: 1fr; gap: 28px; }
+  .about-photo { order: -1; position: static; }
+  .about-photo img { aspect-ratio: 1 / 1; }
 }
 
 @media (max-width: 640px) {

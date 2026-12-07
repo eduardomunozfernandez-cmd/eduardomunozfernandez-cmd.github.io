@@ -54,6 +54,13 @@ page between English and Spanish. It's driven entirely by `script.js`:
 - The **Download CV** button also switches — its `href`/`download` name come
   from `__cvHref` / `__cvFilename` in each language's `I18N` block.
 
+## Profile photo
+
+The portrait in the About section is `assets/eduardo-munoz.jpg` (900px wide,
+~80 KB). To change it, replace that file keeping the same name — the layout
+crops it to 4:5 on desktop and a square on mobile (`object-position` in
+`.about-photo img` controls what stays in frame).
+
 ## CV files
 
 `assets/cv/cv-eduardo-munoz-es.pdf` and `cv-eduardo-munoz-en.pdf` are served
