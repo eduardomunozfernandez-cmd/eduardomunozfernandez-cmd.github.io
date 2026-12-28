@@ -33,14 +33,11 @@ placeholder automatically — no broken images. Current files:
 
 ```
 solan-de-cabras.png  haagen-dazs.png     wacom.png            salesforce.png
-legado-iberico.png   manteigaria.png     old-el-paso.png      ilunion-hotels.png
-vezzo.png            liberty-express.png azulmarino.png
+legado-iberico.png   el-pozo.png         manteigaria.png      old-el-paso.png
 ```
 
-They're grouped into three rows by size — `.brand--xl` (Solán de Cabras,
-Häagen-Dazs, Wacom, Salesforce, Legado Ibérico), `.brand--lg` (Manteigaria,
-Old El Paso), and `.brand--md` / `.brand--sm` for the rest — set on each
-`<li class="brand ...">` in `index.html`.
+They sit in three centered rows, all sized by `.brand--xl`. Other files in the
+folder are used by the case cards, not by this section.
 
 ## Cases (Work section)
 
