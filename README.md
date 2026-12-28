@@ -42,6 +42,14 @@ Häagen-Dazs, Wacom, Salesforce, Legado Ibérico), `.brand--lg` (Manteigaria,
 Old El Paso), and `.brand--md` / `.brand--sm` for the rest — set on each
 `<li class="brand ...">` in `index.html`.
 
+## Cases (Work section)
+
+The cases are a swipeable rail of cards (`.tile`); tapping one opens its panel
+(`.case-panel`) below. Videos live in `assets/videos/` with a `.jpg` poster of
+the same name. A card loops the clip named in its `data-video` attribute (muted);
+the panel lists its clips as `<video class="case-clip">` inside `.video-row`, with
+`--ar` set to each clip's width/height. Keep files small (GitHub rejects >100 MB).
+
 ## Language switch (EN / ES)
 
 The small flag toggle in the header switches every visible string on the
@@ -54,21 +62,12 @@ page between English and Spanish. It's driven entirely by `script.js`:
 - The **Download CV** button also switches — its `href`/`download` name come
   from `__cvHref` / `__cvFilename` in each language's `I18N` block.
 
-## Profile photo
+## Hero character and profile photo
 
-Two crops of the same portrait, both on a pure white (`#fff`) background so
-they blend into the page:
-
-- `assets/eduardo-munoz-hero.jpg` (720×720) — circular portrait in the hero,
-  with a thin red ring (`.hero-photo`). Sits right of the name on desktop, above
-  the text on mobile.
-- `assets/eduardo-munoz.jpg` (540×675, 4:5) — small framed portrait in About
-  (`.about-photo`), sticky beside the bio on desktop.
-
-To change them, replace the files keeping the same names. If the new photo has
-a coloured backdrop, it needs to be cut out / whitened first or the white page
-will show a visible box (the circle in the hero hides the corners, the About
-frame does not).
+- `assets/eduardo-avatar.webp` (717×1400, transparent, with floor shadow) is the
+  full-body 3D character in the hero (`.hero-avatar`), with two floating stat chips.
+- `assets/eduardo-munoz.jpg` (540×675, 4:5) is the real portrait, framed in About
+  (`.about-photo`). It sits on pure white; whiten or cut out any replacement.
 
 ## CV files
 

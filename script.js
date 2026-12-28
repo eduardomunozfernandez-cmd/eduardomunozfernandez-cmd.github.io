@@ -93,8 +93,8 @@
       "m.manteigaria.igReach": "Instagram reach (2025–2026)",
       "m.manteigaria.igImpressions": "Instagram impressions (2025–2026)",
       "m.manteigaria.ttViews": "TikTok views (2025–2026)",
-      "m.liberty.clicks": "clicks (up to)",
-      "m.liberty.impressionsMarket": "impressions per market (up to)",
+      "m.liberty.clicks": "clicks",
+      "m.liberty.impressionsMarket": "impressions per market",
       "m.vezzo.impressions": "impressions",
       "m.vezzo.followers": "followers on Instagram",
       "m.vezzo.impressionsTikTok": "impressions on TikTok",
@@ -146,6 +146,17 @@
       __metaDescription: "Marketing Data Strategist. I turn data into decisions that grow brands.",
       __cvHref: "assets/cv/cv-eduardo-munoz-en.pdf",
       __cvFilename: "Eduardo Munoz - CV.pdf",
+      "about.card1": "From data to decisions",
+      "about.card2": "Business mindset",
+      "about.card3": "AI in the day-to-day",
+      "about.next": "What's next",
+      "about.stat.years": "years of experience",
+      "about.stat.brands": "national & international brands",
+      "about.stat.markets": "markets: ES, MX, PT, IT, DE",
+      "hero.chip.brands": "brands",
+      "hero.chip.kpis": "KPI analysis and strategy",
+      "hero.chip.ai": "Experience in AI projects",
+      "work.hint": "Swipe and tap a case to open it",
     },
     es: {
       "nav.work": "Trabajo",
@@ -187,8 +198,8 @@
       "m.manteigaria.igReach": "alcance en Instagram (2025-2026)",
       "m.manteigaria.igImpressions": "impresiones en Instagram (2025-2026)",
       "m.manteigaria.ttViews": "visualizaciones en TikTok (2025-2026)",
-      "m.liberty.clicks": "clics (hasta)",
-      "m.liberty.impressionsMarket": "impresiones por mercado (hasta)",
+      "m.liberty.clicks": "clics",
+      "m.liberty.impressionsMarket": "impresiones por mercado",
       "m.vezzo.impressions": "impresiones",
       "m.vezzo.followers": "seguidores en Instagram",
       "m.vezzo.impressionsTikTok": "impresiones en TikTok",
@@ -240,6 +251,17 @@
       __metaDescription: "Estratega de Marketing y Datos. Convierto datos en decisiones que hacen crecer marcas.",
       __cvHref: "assets/cv/cv-eduardo-munoz-es.pdf",
       __cvFilename: "Eduardo Muñoz - CV.pdf",
+      "about.card1": "De los datos a las decisiones",
+      "about.card2": "Mentalidad de negocio",
+      "about.card3": "IA en el día a día",
+      "about.next": "Lo que busco",
+      "about.stat.years": "años de experiencia",
+      "about.stat.brands": "marcas nacionales e internacionales",
+      "about.stat.markets": "mercados: ES, MX, PT, IT, DE",
+      "hero.chip.brands": "marcas",
+      "hero.chip.kpis": "Análisis de KPIs y estrategia",
+      "hero.chip.ai": "Experiencia en proyectos de IA",
+      "work.hint": "Desliza y pulsa un caso para abrirlo",
     },
   };
 
@@ -324,4 +346,253 @@
     // already failed before listener attached (cached)
     if (img.complete && img.naturalWidth === 0) markMissing();
   });
+
+  /* ---- page scroll progress ---- */
+  var progressEl = document.getElementById("scrollProgress");
+  var paintProgress = function () {
+    if (!progressEl) return;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progressEl.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+  };
+  window.addEventListener("scroll", paintProgress, { passive: true });
+  paintProgress();
+
+  /* ---- case rail: swipe / drag / arrows ---- */
+  var rail = document.getElementById("caseRail");
+  var drawer = document.getElementById("caseDrawer");
+  if (rail && drawer) {
+    var tiles = Array.prototype.slice.call(rail.querySelectorAll(".tile"));
+    var prevBtn = document.getElementById("railPrev");
+    var nextBtn = document.getElementById("railNext");
+    var railProgress = document.getElementById("railProgress");
+
+    var paintRail = function () {
+      var max = rail.scrollWidth - rail.clientWidth;
+      var seen = (rail.scrollLeft + rail.clientWidth) / rail.scrollWidth;
+      railProgress.style.transform = "scaleX(" + Math.min(1, seen) + ")";
+      prevBtn.disabled = rail.scrollLeft <= 2;
+      nextBtn.disabled = rail.scrollLeft >= max - 2;
+    };
+    var step = function (dir) {
+      var item = rail.querySelector(".rail-item");
+      var gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      rail.scrollBy({ left: dir * (item.offsetWidth + gap), behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    prevBtn.addEventListener("click", function () { step(-1); });
+    nextBtn.addEventListener("click", function () { step(1); });
+    rail.addEventListener("scroll", paintRail, { passive: true });
+    window.addEventListener("resize", paintRail);
+    window.addEventListener("load", paintRail);
+    paintRail();
+
+    // Mouse drag (touch devices already swipe natively).
+    var dragX = null, dragStart = 0, dragged = false;
+    rail.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dragX = e.clientX; dragStart = rail.scrollLeft; dragged = false;
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (dragX === null) return;
+      var dx = e.clientX - dragX;
+      if (Math.abs(dx) > 6) { dragged = true; rail.classList.add("is-dragging"); }
+      if (dragged) rail.scrollLeft = dragStart - dx;
+    });
+    var endDrag = function () { dragX = null; rail.classList.remove("is-dragging"); };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    /* ---- media: videos when provided, otherwise a slow photo crossfade ---- */
+    tiles.forEach(function (tile) {
+      var src = tile.getAttribute("data-video");
+      var media = tile.querySelector(".tile-media");
+      var panel = document.getElementById(tile.getAttribute("aria-controls"));
+      var first = media.querySelector("img");
+      if (src) {
+        // One or several clips: a single one loops, several play one after another.
+        var playlist = src.split(",");
+        var current = 0;
+        var teaser = document.createElement("video");
+        teaser.muted = true; teaser.playsInline = true;
+        teaser.setAttribute("muted", ""); teaser.setAttribute("playsinline", "");
+        teaser.loop = playlist.length === 1;
+        teaser.preload = "metadata";
+        if (first) teaser.poster = first.getAttribute("src");
+        teaser.src = playlist[0];
+        teaser.addEventListener("ended", function () {
+          current = (current + 1) % playlist.length;
+          teaser.removeAttribute("poster");
+          teaser.src = playlist[current];
+          teaser.play().catch(function () {});
+        });
+        media.textContent = "";
+        media.appendChild(teaser);
+        tile.classList.remove("tile--plain");
+      }
+    });
+
+    var onScreen = new Set();
+    if ("IntersectionObserver" in window) {
+      var mediaIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var video = entry.target.querySelector(".tile-media video");
+          if (entry.isIntersecting) {
+            onScreen.add(entry.target);
+            if (video && !reduceMotion) video.play().catch(function () {});
+          } else {
+            onScreen.delete(entry.target);
+            if (video) video.pause();
+          }
+        });
+      }, { threshold: 0.4 });
+      tiles.forEach(function (tile) { mediaIo.observe(tile); });
+    }
+
+    if (!reduceMotion) {
+      var frame = 0;
+      var cycle = function () {
+        onScreen.forEach(function (tile) {
+          var imgs = tile.querySelectorAll(".tile-media img");
+          if (imgs.length < 2) return;
+          imgs[0].parentNode.classList.add("is-cycling");
+          var next = (frame + tiles.indexOf(tile)) % imgs.length;
+          imgs[next].loading = "eager";
+          if (!imgs[next].complete) return;
+          imgs.forEach(function (img, i) { img.classList.toggle("is-on", i === next); });
+        });
+        frame += 1;
+      };
+      setInterval(cycle, 2800);
+    }
+
+    /* ---- expandable case panel ---- */
+    var openTile = null;
+    var hideTimer = null;
+
+    var countUp = function (el) {
+      if (reduceMotion) return;
+      if (!el.dataset.final) el.dataset.final = el.textContent;
+      var m = el.dataset.final.match(/^(\+?)([\d.,]+)(.*)$/);
+      if (!m) return;
+      var target = parseFloat(m[2].replace(/,/g, ""));
+      var decimals = (m[2].split(".")[1] || "").length;
+      var t0 = null;
+      var tick = function (t) {
+        if (t0 === null) t0 = t;
+        var p = Math.min(1, (t - t0) / 1100);
+        var value = target * (1 - Math.pow(1 - p, 3));
+        el.textContent = m[1] + value.toLocaleString("en-US", {
+          minimumFractionDigits: decimals, maximumFractionDigits: decimals,
+        }) + m[3];
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = el.dataset.final;
+      };
+      requestAnimationFrame(tick);
+      // Never leave a half-counted number if frames are throttled.
+      setTimeout(function () { el.textContent = el.dataset.final; }, 1500);
+    };
+
+    /* ---- panel clips: autoplay muted while visible, one with sound at a time ---- */
+    var clips = Array.prototype.slice.call(drawer.querySelectorAll(".case-clip"));
+    var setSound = function (video, on) {
+      video.muted = !on;
+      var btn = video.parentNode.querySelector(".clip-sound");
+      btn.setAttribute("aria-pressed", String(on));
+    };
+    clips.forEach(function (video) {
+      video.muted = true;
+      var toggleSound = function () {
+        var on = video.muted;
+        clips.forEach(function (v) { setSound(v, false); });
+        setSound(video, on);
+        video.play().catch(function () {});
+      };
+      video.addEventListener("click", toggleSound);
+      video.parentNode.querySelector(".clip-sound").addEventListener("click", toggleSound);
+    });
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      clips.forEach(function (v) { v.controls = true; });
+    } else {
+      var clipIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var video = entry.target;
+          if (entry.isIntersecting && openTile) {
+            video.play().catch(function () { video.controls = true; });
+          } else {
+            video.pause();
+            setSound(video, false);
+          }
+        });
+      }, { threshold: 0.25 });
+      clips.forEach(function (v) { clipIo.observe(v); });
+    }
+
+    var pauseFullVideos = function () {
+      clips.forEach(function (v) { v.pause(); setSound(v, false); });
+    };
+
+    var closeCase = function (returnFocus) {
+      if (!openTile) return;
+      var tile = openTile;
+      openTile = null;
+      tile.setAttribute("aria-expanded", "false");
+      drawer.classList.remove("is-open");
+      drawer.inert = true;
+      pauseFullVideos();
+      hideTimer = setTimeout(function () {
+        drawer.querySelectorAll(".case-panel").forEach(function (p) { p.hidden = true; });
+      }, 600);
+      if (returnFocus) tile.focus({ preventScroll: true });
+    };
+
+    var openCase = function (tile) {
+      clearTimeout(hideTimer);
+      pauseFullVideos();
+      if (openTile) openTile.setAttribute("aria-expanded", "false");
+      openTile = tile;
+      tile.setAttribute("aria-expanded", "true");
+      var panel = document.getElementById(tile.getAttribute("aria-controls"));
+      drawer.querySelectorAll(".case-panel").forEach(function (p) { p.hidden = p !== panel; });
+      drawer.inert = false;
+      drawer.classList.add("is-open");
+      panel.querySelectorAll(".metric-value").forEach(countUp);
+      // Bring the panel into view while keeping the bottom of the cards visible.
+      var y = window.scrollY + drawer.getBoundingClientRect().top - Math.max(90, window.innerHeight * 0.22);
+      if (y > window.scrollY) window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+    };
+
+    rail.addEventListener("click", function (e) {
+      var tile = e.target.closest(".tile");
+      if (!tile) return;
+      if (dragged && e.detail !== 0) { dragged = false; return; }
+      if (tile === openTile) closeCase(false);
+      else openCase(tile);
+    });
+    document.getElementById("drawerClose").addEventListener("click", function () { closeCase(true); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeCase(true);
+    });
+  }
+
+  /* ---- About: looping skill bands and counting stats ---- */
+  if (!reduceMotion) {
+    document.querySelectorAll(".marquee-track").forEach(function (track) {
+      // A second copy makes the loop seamless; it keeps data-i18n so it translates too.
+      Array.prototype.slice.call(track.children).forEach(function (li) {
+        var copy = li.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        track.appendChild(copy);
+      });
+    });
+  }
+
+  var stats = document.getElementById("aboutStats");
+  if (stats && countUp && "IntersectionObserver" in window) {
+    var statsIo = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      stats.querySelectorAll(".stat-value").forEach(countUp);
+      statsIo.disconnect();
+    }, { threshold: 0.6 });
+    statsIo.observe(stats);
+  }
 })();
